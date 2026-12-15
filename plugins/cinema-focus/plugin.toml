@@ -1,0 +1,7 @@
+id = "cinema-focus"
+name = "Cinema Focus Border"
+version = "1.0.0"
+description = "Adiciona brilho sutil com a cor de acento ao redor do video ativo e suaviza elementos secundarios fora de foco."
+enabled = false
+permissions = ["css"]
+entry_css = "style.css"

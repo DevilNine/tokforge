@@ -1,0 +1,125 @@
+# TokForge (v0.4.0) — Example Configuration
+# Copy this file to `config.toml` (auto-generated on first launch; gitignored).
+# All experimental, visual FX, and behavioral flags are OFF by default.
+
+[window]
+title = "TokForge"
+start_url = "https://www.tiktok.com/"
+width = 1360
+height = 860
+mini_width = 430
+mini_height = 780
+always_on_top = false
+dark_titlebar = true
+frameless = false
+# Options: "none" | "mica" | "acrylic" | "tabbed" (Windows 11 DWM)
+backdrop_material = "none"
+# Clamped to 0.35..=1.0
+opacity = 1.0
+# Native Split View (two WebViews sharing the same WebContext / session)
+split_view_enabled = false
+split_view_url = "https://www.tiktok.com/explore"
+# Clamped to 0.35..=0.80
+split_view_ratio = 0.62
+
+[profile]
+active_profile = "default"
+user_data_dir = "data/webview2-profile"
+purge_cache_on_exit = false
+# 0 = Chromium default; >0 limits disk & media cache in MB (max 4096) to protect DRAM-less NVMe SSDs
+disk_cache_mb = 0
+
+[network]
+# Options: "off" | "safe" | "strict"
+# Auth, anti-bot, and engagement endpoints are ALWAYS protected by the Sovereign Allowlist.
+filter_mode = "off"
+disable_chromium_telemetry = true
+monitor_engagement_sync = true
+
+[performance]
+experimental_chromium_flags = false
+low_memory_when_minimized = false
+enable_devtools = true
+# Automatically pauses heavy visual effects/shaders while listed processes are running
+game_mode_auto = false
+game_mode_processes = [
+  "obs64.exe",
+  "DaVinci Resolve.exe",
+  "Adobe Premiere Pro.exe",
+  "GTA5.exe",
+  "cs2.exe",
+  "VALORANT-Win64-Shipping.exe",
+]
+perf_hud = false
+
+[windows_native]
+enable_tray = true
+minimize_to_tray_on_close = false
+# Registers Ctrl+Alt+H (Boss Key), Space, Up, Down, M globally when enabled
+enable_global_hotkeys = false
+# Windows 11 System Media Transport Controls (hardware/Bluetooth media keys + OSD)
+enable_smtc = true
+clipboard_clean_urls = false
+
+[engine]
+enable_clean_engine = true
+enable_player_hud = true
+# CSS theme under themes/<name>.css ("oled-obsidian", "default", "cinema-minimal")
+active_theme = "oled-obsidian"
+# Clamped to 0.25..=4.0
+default_playback_rate = 1.0
+default_loop = false
+auto_advance = false
+preserves_pitch = true
+safe_mode = false
+
+[appearance]
+# Original MIT presets: "oled-obsidian" | "aurora-cyber" | "starfield-deep" |
+#   "midnight-cyan" | "crimson-studio" | "phosphor-terminal" | "crt-retro" | "native"
+preset_id = "oled-obsidian"
+# System typography or any local font placed under assets/fonts/files/
+font_family = "Segoe UI Variable"
+text_color = "#f4f4f5"
+accent_color = "#22d3ee"
+# Clamped to 0.85..=1.25
+font_scale = 1.0
+text_shadow = false
+# Options: "none" | "shader:<id>" | "custom:<filename>" (drop custom wallpapers into assets/custom-bg/)
+background = "none"
+bg_dim = 0.42
+bg_blur = 0
+surface_opacity = 0.92
+# Pure Video Mode: strips ambient pillarbox sidebars around vertical videos
+remove_video_pillarbox = true
+cursor_effect = "none"
+# Drop custom stickers into assets/custom-stickers/
+sticker = "none"
+# Options: "bottom-left" | "bottom-right" | "top-left" | "top-right"
+sticker_corner = "bottom-left"
+sticker_size = 110
+# Original MIT GLSL shaders: "none" | "aurora-mesh" | "starfield-oled" |
+#   "audio-neon-pulse" | "crt-subtle" | "dither-matrix" | "film-grain"
+shader = "none"
+cinema_auto_hide_sidebar = false
+floating_comments_drawer = false
+
+[audio]
+normalizer_enabled = false
+eq_enabled = false
+# 5-band EQ (60Hz, 230Hz, 910Hz, 3.6kHz, 14kHz) in dB, clamped to -12.0..=12.0
+eq_bands = [0.0, 0.0, 0.0, 0.0, 0.0]
+output_device_id = ""
+# Enables Web Audio AnalyserNode uniforms (u_bass, u_mid, u_high) for reactive shaders
+audio_reactive = false
+
+[video_filters]
+# Clamped to 0.5..=1.8
+brightness = 1.0
+contrast = 1.0
+saturate = 1.0
+
+[creator]
+downloads_dir = "downloads"
+captures_dir = "captures"
+# Markdown / Obsidian inbox directory for Alt+S note clipping (relative or absolute path).
+obsidian_inbox_dir = "data/notes"

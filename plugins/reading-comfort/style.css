@@ -1,0 +1,8 @@
+/* Plugin Leitura Confortavel — editavel com hot-reload */
+[data-e2e="comment-level-1"],
+[data-e2e="comment-level-2"],
+[data-e2e="video-desc"],
+[data-e2e="browse-video-desc"] {
+  line-height: 1.52 !important;
+  letter-spacing: 0.01em !important;
+}

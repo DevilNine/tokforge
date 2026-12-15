@@ -1,0 +1,44 @@
+name: Feature Request
+description: Propose a new feature, shader, plugin API capability, or performance improvement for TokForge.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        TokForge prioritizes native Windows performance, zero telemetry, and strict anti-ban safety (never tampering with TikTok auth, anti-bot, or account endpoints).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What workflow or pain point does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature, UX, or API you would like to see.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Player / Audio / Video Filters
+        - Visuals / GLSL Shaders / Themes
+        - SQLite Vault / Creator Tools
+        - Plugin SDK v2
+        - Windows Native (SMTC / Tray / Hotkeys / Split View)
+        - Performance / Hardware Guard
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Could this be built as an optional Plugin SDK v2 plugin instead of core code?
+    validations:
+      required: false

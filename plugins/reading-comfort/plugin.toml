@@ -1,0 +1,7 @@
+id = "reading-comfort"
+name = "Leitura Confortavel (Comentarios)"
+version = "1.0.0"
+description = "Aumenta espacamento e legibilidade da area de comentarios e legendas longas."
+enabled = false
+permissions = ["css"]
+entry_css = "style.css"

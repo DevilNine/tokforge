@@ -1,0 +1,67 @@
+{
+  "project": "tokforge",
+  "version": "0.4.0",
+  "license": "MIT",
+  "excluded": ["local_ai_plugin", "third_party_non_mit_assets"],
+  "phases": [
+    {
+      "id": "phase3",
+      "name": "Modular Foundation & Original Visual Engine",
+      "features": [
+        { "id": "plugin_host_toml", "desc": "Hot-reloadable plugin host in plugins/<id>/plugin.toml with --safe-mode", "passes": true },
+        { "id": "win32_window_pro", "desc": "Optional frameless mode, DWM Mica/Acrylic backdrop, window opacity, and multi-monitor geometry persistence", "passes": true },
+        { "id": "mit_presets_and_glsl_shaders", "desc": "8 original MIT presets, 6 original GLSL shaders (.frag), Pure Video mode, and dynamic discovery for custom user backgrounds, stickers, and fonts", "passes": true },
+        { "id": "cinema_auto_hide_sidebar", "desc": "Pure Cinema mode (auto-hide sidebar + floating comments drawer)", "passes": true }
+      ]
+    },
+    {
+      "id": "phase4",
+      "name": "Player Pro, Audio Engine & Native Windows Integration",
+      "features": [
+        { "id": "player_pro_controls", "desc": "Frame-step (,/.) + A-B loop ([/]/\\) + 0.25x-4.0x speed + Zoom/Drag-Pan + 1:1 PNG snapshot + Video filters", "passes": true },
+        { "id": "audio_engine", "desc": "Web Audio loudness normalizer/compressor, 5-band EQ, and output device selector (OFF by default)", "passes": true },
+        { "id": "mpv_bridge", "desc": "1-click Open in MPV with hardware decoding", "passes": true },
+        { "id": "windows_native_tray_hotkeys_protocol", "desc": "Native System Tray, optional Global Hotkeys + Boss Key, tiktok-rust:// protocol handler + Named Pipe single-instance", "passes": true }
+      ]
+    },
+    {
+      "id": "phase5",
+      "name": "Offline SQLite Vault, Anti-Loss Favorites & Creator Suite",
+      "features": [
+        { "id": "sqlite_library_and_pending_favs", "desc": "SQLite data/library.db (searchable history + local favorites + HTTP != 200 anti-loss retry queue)", "passes": true },
+        { "id": "media_downloader_ab_clip", "desc": "Clean media download (yt-dlp) + audio extraction (WAV/MP3) + A-B trim via ffmpeg", "passes": true },
+        { "id": "markdown_clipper", "desc": "Markdown / Obsidian Clipper (Alt+S) writing clean YAML-frontmatter notes to data/notes (or configured folder)", "passes": true }
+      ]
+    },
+    {
+      "id": "phase6",
+      "name": "Hardware Guard, Multi-Profiles & Observability",
+      "features": [
+        { "id": "nvme_cache_quota", "desc": "Configurable --disk-cache-size quota to protect DRAM-less NVMe SSDs", "passes": true },
+        { "id": "game_mode_auto", "desc": "Automatic Game/Render Mode (pauses heavy FX + MemoryUsageLevel::Low, Condvar-parked when OFF)", "passes": true },
+        { "id": "multi_profiles", "desc": "Isolated multi-profiles under data/profiles/<name>/ with fast switching", "passes": true },
+        { "id": "custom_net_rules_toml", "desc": "Optional custom host rules in net_rules.toml always subordinate to the Sovereign Allowlist", "passes": true },
+        { "id": "perf_hud_and_e2e_expanded", "desc": "Optional FPS/RAM/codec Perf HUD (OFF by default) + headless E2E and For You FPS audit suites", "passes": true }
+      ]
+    },
+    {
+      "id": "v040",
+      "name": "TokForge v0.4.0 — Native Pro Suite",
+      "features": [
+        { "id": "pe_executable_icon", "desc": "Multi-resolution icon (16-256px) embedded in tokforge.exe PE resources (RT_ICON x7 + RT_GROUP_ICON + RT_VERSION), window, and System Tray", "passes": true },
+        { "id": "windows_smtc", "desc": "Native Windows 11/10 SystemMediaTransportControls integration", "passes": true },
+        { "id": "sqlite_library_v2", "desc": "Collections, inline per-video notes & tags, JSON/CSV/Obsidian .base export, user_data_tiktok.json import, and zstd backup", "passes": true },
+        { "id": "watch_queue_and_auto_advance", "desc": "Watch Later queue (Shift+Q) + real Auto-Advance (OFF by default)", "passes": true },
+        { "id": "feed_rules_client_side", "desc": "Client-side DOM feed filters in feed_rules.toml (OFF by default)", "passes": true },
+        { "id": "batch_download_queue", "desc": "Concurrent Rust worker pool for batch downloads with embedded metadata/thumbnail", "passes": true },
+        { "id": "offline_creator_watchlist", "desc": "Offline creator Watchlist with last-seen video marker", "passes": true },
+        { "id": "plugin_sdk_v2_and_zip_install", "desc": "window.TikTokRust.api (onVideoChange, onFavoriteResult, registerShortcut, registerStudioCard), isolated state.json storage, and audited .zip installer", "passes": true },
+        { "id": "audio_reactive_shaders", "desc": "Optional AnalyserNode uniforms (u_bass/u_mid/u_high) driving GLSL shaders including audio-neon-pulse.frag", "passes": true },
+        { "id": "native_split_view", "desc": "Native Split View with 2 WebView2 instances sharing one WebContext (zero re-login)", "passes": true },
+        { "id": "clip_ab_discord_cf_hdrop", "desc": "A-B clip export to GIF/WebP/Discord <10MB MP4 copied directly to Windows Clipboard (CF_HDROP)", "passes": true },
+        { "id": "monitor_snap_presets", "desc": "Per-monitor window snap presets (Primary, Left Column, Right Column, Cinema, Mini Top)", "passes": true },
+        { "id": "dom_doctor_and_selectors_override", "desc": "Headless --doctor DOM health check + selectors_override.toml CSS hotfixes without recompiling", "passes": true }
+      ]
+    }
+  ]
+}

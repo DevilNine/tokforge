@@ -1,0 +1,31 @@
+/* TikTok Rust Launcher — Tema: Default (Clean Dark)
+ * Edite este arquivo e salve: o launcher aplica ao vivo sem reiniciar.
+ */
+
+:root {
+  color-scheme: dark;
+}
+
+/* Scrollbar discreta no WebView2 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Mantem nitidez no render de video sem filtros pesados */
+video {
+  image-rendering: auto;
+}

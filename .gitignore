@@ -1,0 +1,60 @@
+# Build outputs & binaries
+/target/
+*.old.exe
+*.pdb
+*.exe
+
+# User runtime configuration & local overrides (never commit personal settings or paths)
+config.toml
+net_rules.toml
+feed_rules.toml
+selectors_override.toml
+!config.example.toml
+
+# User profiles, cookies, SQLite vault, exports & backups
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.db*
+
+# User media downloads, captures & custom uploads
+/downloads/
+/captures/
+assets/custom-bg/*
+!assets/custom-bg/.gitkeep
+assets/custom-stickers/*
+!assets/custom-stickers/.gitkeep
+
+# Optional local third-party asset packs (excluded from public MIT repository;
+# tracked assets are strictly MIT-original: assets/icon*, assets/logo.svg, assets/shaders/*.frag, docs/screenshots/*.png)
+assets/background-images/
+assets/stickers/
+assets/cursor-effects/
+assets/effect-frames/
+assets/fonts/
+
+# Per-plugin runtime state
+plugins/*/state.json
+
+# Test artifacts & logs
+/e2e-artifacts/
+*.log
+
+# Secrets & environment files
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# OS & editor clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.tmp

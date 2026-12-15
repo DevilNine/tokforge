@@ -1,0 +1,14 @@
+/* Plugin Cinema Focus Border — editavel com hot-reload */
+[data-e2e="feed-video"] video {
+  outline: 1px solid color-mix(in srgb, var(--ttrl-accent, #22d3ee) 38%, transparent) !important;
+  outline-offset: 2px;
+}
+
+[data-e2e="anchoring-engagement-vertical"] {
+  opacity: 0.72;
+  transition: opacity 150ms ease;
+}
+
+[data-e2e="anchoring-engagement-vertical"]:hover {
+  opacity: 1;
+}

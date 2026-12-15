@@ -1,0 +1,62 @@
+/* TikTok Rust Launcher — Tema: OLED Obsidian
+ * Preto puro (#000000), superficies de alto contraste e zero ruido visual.
+ * Edite e salve para hot-reload instantaneo.
+ */
+
+:root {
+  color-scheme: dark;
+  --ttrl-bg-0: #000000;
+  --ttrl-bg-1: #0a0a0c;
+  --ttrl-bg-2: #121216;
+  --ttrl-border: rgba(255, 255, 255, 0.08);
+  --ttrl-accent: #22d3ee;
+}
+
+html,
+body,
+#app,
+main,
+[data-e2e="recommend-list-item-container"] {
+  background-color: var(--ttrl-bg-0) !important;
+}
+
+/* Sidebar lateral e cabecalhos com preto OLED e borda fina */
+aside,
+nav,
+[data-e2e="nav-side-bar"],
+header {
+  background-color: var(--ttrl-bg-0) !important;
+  border-color: var(--ttrl-border) !important;
+}
+
+/* Inputs de busca e paineis de comentarios com contraste limpo */
+input[type="search"],
+[data-e2e="search-user-input"] {
+  background-color: var(--ttrl-bg-2) !important;
+  border: 1px solid var(--ttrl-border) !important;
+}
+
+/* Bordas suaves no player */
+[data-e2e="feed-video"] video,
+video {
+  border-radius: 10px;
+}
+
+/* Scrollbar minimalista */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ttrl-accent);
+}

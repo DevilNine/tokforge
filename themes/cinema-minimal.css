@@ -1,0 +1,56 @@
+/* TikTok Rust Launcher — Tema: Cinema Minimal
+ * Maximiza a area do player, reduz distracao periférica e suaviza overlays.
+ * Edite e salve para hot-reload instantaneo.
+ */
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#app,
+main {
+  background-color: #050608 !important;
+}
+
+/* Atenua sidebar ate o mouse passar por cima */
+aside,
+[data-e2e="nav-side-bar"] {
+  background-color: #050608 !important;
+  opacity: 0.42;
+  transition: opacity 160ms ease;
+}
+
+aside:hover,
+[data-e2e="nav-side-bar"]:hover {
+  opacity: 1;
+}
+
+/* Centraliza foco no player com sombra sutil */
+[data-e2e="feed-video"] video {
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+
+/* Mantem barra de acoes discreta fora de hover */
+[data-e2e="like-icon"],
+[data-e2e="comment-icon"],
+[data-e2e="undefined-icon"],
+[data-e2e="share-icon"] {
+  transition: transform 120ms ease;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
