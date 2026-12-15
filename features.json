@@ -1,6 +1,6 @@
 {
   "project": "tokforge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "license": "MIT",
   "excluded": ["local_ai_plugin", "third_party_non_mit_assets"],
   "phases": [
@@ -60,7 +60,8 @@
         { "id": "native_split_view", "desc": "Native Split View with 2 WebView2 instances sharing one WebContext (zero re-login)", "passes": true },
         { "id": "clip_ab_discord_cf_hdrop", "desc": "A-B clip export to GIF/WebP/Discord <10MB MP4 copied directly to Windows Clipboard (CF_HDROP)", "passes": true },
         { "id": "monitor_snap_presets", "desc": "Per-monitor window snap presets (Primary, Left Column, Right Column, Cinema, Mini Top)", "passes": true },
-        { "id": "dom_doctor_and_selectors_override", "desc": "Headless --doctor DOM health check + selectors_override.toml CSS hotfixes without recompiling", "passes": true }
+        { "id": "dom_doctor_and_selectors_override", "desc": "Headless --doctor DOM health check + selectors_override.toml CSS hotfixes without recompiling", "passes": true },
+        { "id": "safe_telemetry_hardening_v041", "desc": "Native Edge BALANCED Tracking Prevention, Autofill telemetry OFF, 13 Chromium telemetry flags, 25 SAFE / 35 STRICT narrow host filters, and --net-audit passive profiler", "passes": true }
       ]
     }
   ]

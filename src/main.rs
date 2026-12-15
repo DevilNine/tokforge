@@ -65,7 +65,9 @@ use themes::{
     ensure_default_themes, list_available_themes, load_theme_css, sanitize_theme_name,
     spawn_theme_watcher,
 };
-use webview_hook::{NetworkFilterController, attach_passive_engagement_monitor};
+use webview_hook::{
+    NetworkFilterController, apply_native_profile_privacy, attach_passive_engagement_monitor,
+};
 use win32_native::{
     GlobalHotkeyAction, GlobalHotkeyController, TrayAction, TrayController,
     acquire_single_instance, apply_backdrop_material, apply_dark_titlebar, apply_window_opacity,
@@ -469,6 +471,7 @@ fn run_cli_if_requested(base_dir: &Path, cfg: &mut LauncherConfig) -> Option<i32
             println!("  tokforge.exe --e2e [dir]             Headless E2E suite against tiktok.com");
             println!("  tokforge.exe --foryou-audit [dir]    DOM + FPS audit on For You feed");
             println!("  tokforge.exe --doctor                DOM selector health check");
+            println!("  tokforge.exe --net-audit             Passive live network host telemetry audit");
             println!("  tokforge.exe --capture-docs [dir]    Capture 4 showcase PNGs off-screen");
             Some(0)
         }
@@ -548,6 +551,7 @@ fn run_cli_if_requested(base_dir: &Path, cfg: &mut LauncherConfig) -> Option<i32
             Some(e2e::run_foryou_audit(base_dir, cfg, out_dir))
         }
         "--doctor" => Some(e2e::run_dom_doctor(base_dir, cfg)),
+        "--net-audit" => Some(e2e::run_net_audit(base_dir, cfg)),
         "--capture-docs" => {
             let out_dir = args
                 .get(i + 1)
@@ -1062,6 +1066,7 @@ fn main() {
     if let Some(ctrl) = filter_controller.as_mut() {
         ctrl.sync_patterns(filter_state.active_webview_patterns());
     }
+    apply_native_profile_privacy(&webview, cfg.network.filter_mode, false);
 
     let last_watched_meta: Arc<Mutex<(String, String, String)>> =
         Arc::new(Mutex::new((String::new(), String::new(), String::new())));
@@ -2289,6 +2294,7 @@ fn main() {
                         if let Some(ctrl) = filter_controller.as_mut() {
                             ctrl.sync_patterns(filter_state.active_webview_patterns());
                         }
+                        apply_native_profile_privacy(&webview, mode, filter_state.is_bypass());
                         let _ = save_config(&config_path, &cfg);
                         let msg = match mode {
                             FilterMode::Off => "Filtro OFF (0 IPC overhead)",
@@ -2302,6 +2308,7 @@ fn main() {
                         if let Some(ctrl) = filter_controller.as_mut() {
                             ctrl.sync_patterns(filter_state.active_webview_patterns());
                         }
+                        apply_native_profile_privacy(&webview, filter_state.mode(), bypass_now);
                         let msg = if bypass_now {
                             "Bypass diagnostico ATIVO (100% rede liberada)"
                         } else {

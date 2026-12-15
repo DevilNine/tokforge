@@ -131,21 +131,43 @@ pub fn load_or_create_net_rules(base_dir: &Path) -> Vec<String> {
 }
 
 pub const SAFE_WEBVIEW_FILTERS: &[&str] = &[
+    // Regional TikTok ad & marketing pixel endpoints (zero coupling to auth/mssdk/favorites)
     "https://analytics.tiktok.com/*",
+    "https://analytics-sg.tiktok.com/*",
+    "https://analytics-us.tiktok.com/*",
+    "https://analytics-eu.tiktok.com/*",
+    "https://ads.tiktok.com/*",
     "https://ads-sg.tiktok.com/*",
+    "https://ads-us.tiktok.com/*",
+    "https://ads-va.tiktok.com/*",
+    "https://ads-eu.tiktok.com/*",
     "https://ads-api.tiktok.com/*",
     "https://business-api.tiktok.com/*",
+    // Third-party ad networks, attribution SDKs, and external tracking pixels
     "https://*.doubleclick.net/*",
     "https://*.googlesyndication.com/*",
+    "https://*.googleadservices.com/*",
     "https://www.google-analytics.com/*",
+    "https://*.googletagmanager.com/*",
     "https://connect.facebook.net/*",
     "https://bat.bing.com/*",
+    "https://sc-static.net/*",
+    "https://tr.snapchat.com/*",
+    "https://snap.licdn.com/*",
+    "https://*.ingest.sentry.io/*",
+    "https://*.branch.io/*",
+    "https://*.appsflyer.com/*",
+    "https://*.adjust.com/*",
 ];
 
 pub const STRICT_EXTRA_WEBVIEW_FILTERS: &[&str] = &[
+    // First-party RUM / browser telemetry sinks (experimental; opt-in only)
     "https://mon*.tiktokv.com/monitor_browser/*",
     "https://mon*.byteoversea.com/monitor_browser/*",
     "https://mon*.tiktok.com/monitor_browser/*",
+    "https://mon*.tiktokv.com/monitor_web/*",
+    "https://mon*.byteoversea.com/monitor_web/*",
+    "https://mon*.tiktok.com/monitor_web/*",
     "https://log*.tiktokv.com/service/2/app_log*",
     "https://log*.byteoversea.com/service/2/app_log*",
     "https://*sf16-telemetry*/*",
@@ -232,19 +254,25 @@ fn rules() -> &'static CompiledRules {
         ];
 
         let safe_specs: &[(&str, &str)] = &[
-            ("analytics_pixel", r"(?i)^https?://analytics\.tiktok\.com/"),
-            ("tiktok_ads", r"(?i)^https?://(ads-sg|ads-api|business-api)\.tiktok\.com/"),
+            ("analytics_pixel", r"(?i)^https?://analytics([-.][a-z0-9-]+)?\.tiktok\.com/"),
+            ("tiktok_ads", r"(?i)^https?://(ads([-.][a-z0-9-]+)?|business-api)\.tiktok\.com/"),
             ("doubleclick", r"(?i)^https?://([a-z0-9-]+\.)*doubleclick\.net/"),
             ("googlesyndication", r"(?i)^https?://([a-z0-9-]+\.)*googlesyndication\.com/"),
+            ("googleadservices", r"(?i)^https?://([a-z0-9-]+\.)*googleadservices\.com/"),
             ("google_analytics", r"(?i)^https?://www\.google-analytics\.com/"),
+            ("googletagmanager", r"(?i)^https?://([a-z0-9-]+\.)*googletagmanager\.com/"),
             ("facebook_pixel", r"(?i)^https?://connect\.facebook\.net/"),
             ("bing_ads", r"(?i)^https?://bat\.bing\.com/"),
+            ("snapchat_pixel", r"(?i)^https?://(sc-static\.net|tr\.snapchat\.com)/"),
+            ("linkedin_pixel", r"(?i)^https?://snap\.licdn\.com/"),
+            ("sentry_ingest", r"(?i)^https?://([a-z0-9-]+\.)*ingest\.sentry\.io/"),
+            ("mobile_attribution", r"(?i)^https?://([a-z0-9-]+\.)*(branch\.io|appsflyer\.com|adjust\.com)/"),
         ];
 
         let strict_specs: &[(&str, &str)] = &[
             (
                 "mon_host",
-                r"(?i)^https?://mon[0-9]*([-.][a-z0-9-]+)?\.(tiktokv|byteoversea|tiktok)\.com/monitor_browser/",
+                r"(?i)^https?://mon[0-9]*([-.][a-z0-9-]+)?\.(tiktokv|byteoversea|tiktok)\.com/(monitor_browser|monitor_web)/",
             ),
             (
                 "app_log",
@@ -562,9 +590,49 @@ mod tests {
                 .should_block()
         );
         assert!(
+            evaluate_url("https://analytics-us.tiktok.com/api/v2/pixel", FilterMode::Safe, false)
+                .should_block()
+        );
+        assert!(
+            evaluate_url("https://ads-va.tiktok.com/pixel/track", FilterMode::Safe, false)
+                .should_block()
+        );
+        assert!(
+            evaluate_url("https://www.googletagmanager.com/gtag/js", FilterMode::Safe, false)
+                .should_block()
+        );
+        assert!(
+            evaluate_url("https://o12345.ingest.sentry.io/api/1/envelope/", FilterMode::Safe, false)
+                .should_block()
+        );
+        assert!(
             !evaluate_url(
                 "https://mon-va.tiktokv.com/monitor_browser/collect/batch/",
                 FilterMode::Safe,
+                false
+            )
+            .should_block()
+        );
+        assert!(
+            !evaluate_url(
+                "https://mon-sg.tiktokv.com/monitor_web/settings/browser-settings",
+                FilterMode::Safe,
+                false
+            )
+            .should_block()
+        );
+        assert!(
+            evaluate_url(
+                "https://mon-sg.tiktokv.com/monitor_web/settings/browser-settings",
+                FilterMode::Strict,
+                false
+            )
+            .should_block()
+        );
+        assert!(
+            !evaluate_url(
+                "https://mcs-sg.tiktokv.com/v1/list",
+                FilterMode::Strict,
                 false
             )
             .should_block()

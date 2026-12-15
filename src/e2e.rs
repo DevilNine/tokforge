@@ -1387,3 +1387,154 @@ pub fn run_capture_docs(base_dir: &Path, cfg: &LauncherConfig, out_dir: PathBuf)
         }
     });
 }
+
+// ---------------------------------------------------------------------------
+// Passive Network Telemetry Auditor (`--net-audit`, read-only, zero blocking)
+// ---------------------------------------------------------------------------
+pub fn run_net_audit(base_dir: &Path, cfg: &LauncherConfig) -> i32 {
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    let themes_dir = base_dir.join("themes");
+    ensure_default_themes(&themes_dir);
+    let e2e_profile_dir = base_dir.join("data").join("e2e-profile");
+    let _ = fs::create_dir_all(&e2e_profile_dir);
+
+    let mut run_cfg = cfg.clone();
+    run_cfg.window.start_url = "https://www.tiktok.com/foryou".to_string();
+    run_cfg.network.filter_mode = FilterMode::Off;
+
+    let event_loop = EventLoopBuilder::<E2eEvent>::with_user_event().build();
+    let proxy = event_loop.create_proxy();
+
+    let window = WindowBuilder::new()
+        .with_title("TokForge Net Audit (Hidden)")
+        .with_inner_size(LogicalSize::new(1360u32, 860u32))
+        .with_position(PhysicalPosition::new(-32000i32, -32000i32))
+        .with_decorations(false)
+        .with_skip_taskbar(true)
+        .with_focused(false)
+        .with_visible(true)
+        .build(&event_loop)
+        .expect("failed to build hidden net-audit window");
+
+    let initial_css = load_theme_css(&themes_dir, &run_cfg.engine.active_theme);
+    let init_script = build_init_script(base_dir, &run_cfg, &initial_css);
+    let chromium_args = run_cfg.build_chromium_args();
+    let mut web_context = WebContext::new(Some(e2e_profile_dir));
+
+    let mut builder = WebViewBuilder::new_with_web_context(&mut web_context)
+        .with_url(&run_cfg.window.start_url)
+        .with_theme(Theme::Dark)
+        .with_devtools(false)
+        .with_initialization_script(&init_script)
+        .with_ipc_handler(|_| {});
+    if !chromium_args.is_empty() {
+        builder = builder.with_additional_browser_args(chromium_args);
+    }
+
+    let webview = builder.build(&window).expect("failed to build net-audit WebView2");
+
+    // Record (host -> (count, sample_paths, safe_decision, strict_decision))
+    #[derive(Default)]
+    struct HostStat {
+        count: u64,
+        safe_decision: String,
+        strict_decision: String,
+        sample_paths: Vec<String>,
+    }
+    let stats: Arc<Mutex<BTreeMap<String, HostStat>>> = Arc::new(Mutex::new(BTreeMap::new()));
+    let stats_cb = Arc::clone(&stats);
+    let _ = crate::webview_hook::attach_passive_url_audit(&webview, move |url, _status| {
+        if !url.starts_with("http://") && !url.starts_with("https://") {
+            return;
+        }
+        let rest = url
+            .strip_prefix("https://")
+            .or_else(|| url.strip_prefix("http://"))
+            .unwrap_or("");
+        let (authority, path_q) = match rest.find('/') {
+            Some(pos) => (&rest[..pos], &rest[pos..]),
+            None => (rest, "/"),
+        };
+        let host = authority.split(':').next().unwrap_or(authority).to_ascii_lowercase();
+        let path_only: String = path_q
+            .split('?')
+            .next()
+            .unwrap_or("/")
+            .chars()
+            .take(80)
+            .collect();
+        let d_safe = format!(
+            "{:?}",
+            crate::net_filter::evaluate_url(&url, FilterMode::Safe, false)
+        );
+        let d_strict = format!(
+            "{:?}",
+            crate::net_filter::evaluate_url(&url, FilterMode::Strict, false)
+        );
+        if let Ok(mut map) = stats_cb.lock() {
+            let entry = map.entry(host).or_default();
+            entry.count += 1;
+            entry.safe_decision = d_safe;
+            entry.strict_decision = d_strict;
+            if entry.sample_paths.len() < 4 && !entry.sample_paths.contains(&path_only) {
+                entry.sample_paths.push(path_only);
+            }
+        }
+    });
+
+    let tick_proxy = proxy.clone();
+    std::thread::spawn(move || {
+        let start = Instant::now();
+        loop {
+            std::thread::sleep(Duration::from_millis(600));
+            if start.elapsed() > Duration::from_secs(24) {
+                let _ = tick_proxy.send_event(E2eEvent::Timeout);
+                break;
+            }
+            if tick_proxy.send_event(E2eEvent::StepTick).is_err() {
+                break;
+            }
+        }
+    });
+
+    let started = Instant::now();
+    event_loop.run(move |event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        let finish = || {
+            let mut hosts_out = serde_json::Map::new();
+            let mut total_reqs = 0u64;
+            if let Ok(map) = stats.lock() {
+                for (host, st) in map.iter() {
+                    total_reqs += st.count;
+                    hosts_out.insert(
+                        host.clone(),
+                        json!({
+                            "count": st.count,
+                            "safe": st.safe_decision,
+                            "strict": st.strict_decision,
+                            "paths": st.sample_paths
+                        }),
+                    );
+                }
+            }
+            let out = json!({
+                "status": "OK",
+                "url": "https://www.tiktok.com/foryou",
+                "total_requests": total_reqs,
+                "unique_hosts": hosts_out.len(),
+                "hosts": hosts_out
+            });
+            println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
+            std::process::exit(0);
+        };
+        match event {
+            Event::UserEvent(E2eEvent::Timeout) => finish(),
+            Event::UserEvent(E2eEvent::StepTick) if started.elapsed() >= Duration::from_secs(12) => {
+                finish()
+            }
+            _ => {}
+        }
+    });
+}

@@ -1,11 +1,10 @@
 [package]
 name = "tokforge"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 license = "MIT"
 description = "Ultra-fast native Rust + Edge WebView2 desktop client for TikTok Web with Pure Video mode, GLSL shaders, Plugin SDK v2, SMTC, Split View, and SQLite offline vault."
 repository = "https://github.com/DevilNine/tokforge"
-homepage = "https://github.com/DevilNine/tokforge"
 keywords = ["tiktok", "rust", "webview2", "windows", "desktop"]
 categories = ["multimedia::video", "gui"]
 

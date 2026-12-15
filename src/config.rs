@@ -497,10 +497,16 @@ impl LauncherConfig {
                 "--disable-metrics",
                 "--disable-metrics-reporting",
                 "--disable-breakpad",
+                "--disable-crash-reporter",
                 "--disable-component-update",
                 "--disable-sync",
+                "--disable-background-networking",
+                "--disable-domain-reliability",
+                "--disable-client-side-phishing-detection",
+                "--no-pings",
                 "--no-first-run",
                 "--no-default-browser-check",
+                "--disable-features=msEdgeTelemetry,OptimizationHints,MediaRouter,InterestFeedContentSuggestions,PrivacySandboxAdsAPIsOverride,Topics,Fledge,BrowsingTopics,AdInterestGroupAPI",
             ] {
                 args.push(a.to_string());
             }

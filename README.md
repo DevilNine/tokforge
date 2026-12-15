@@ -70,7 +70,7 @@ Real headless captures rendered live against `tiktok.com` using `tokforge.exe --
 
 Running TikTok in a regular browser tab mixes sessions, lacks precision playback/creator tools, and has no offline searchable library. Wrapping it in Electron ships a redundant ~250 MB Chromium binary. **TokForge** pairs a `5.26 MiB` native Rust executable (`tao` + `wry` + `webview2-com` + Win32/WinRT + bundled `rusqlite`) with the **Microsoft Edge WebView2** runtime already present on Windows.
 
-| Capability | Browser Tab | Electron Wrapper | **TokForge (v0.4.0)** |
+| Capability | Browser Tab | Electron Wrapper | **TokForge (v0.4.1)** |
 | :--- | :---: | :---: | :---: |
 | Executable Footprint | Full browser | ~180–280 MB | **`5.26 MiB` single `.exe`** |
 | Feed Smoothness (`--foryou-audit`) | Varies | Heavy IPC overhead | **100+ FPS · p95 `10.1 ms` · `0` janks** |
@@ -143,7 +143,7 @@ Press **`Alt + L`** anywhere inside TokForge to open the 6-tab **TokForge Studio
 - **3 modes (`off` / `safe` / `strict`):** starts `off` by default; supports optional custom rules in `net_rules.toml` that are always subordinate to the **Sovereign Allowlist**.
 - **Passive engagement monitor & 1-click Bypass (`Alt + Shift + B`):** observes `FAVORITE`, `LIKE`, `FOLLOW`, and `COMMENT` HTTP status codes without touching requests, with instant diagnostic bypass.
 - **Client-side Feed Filters (`feed_rules.toml`, OFF by default):** skip videos by keywords, `#hashtags`, `@authors`, sponsored tags, LIVE streams, or duration range (100% DOM).
-- **DOM Doctor (`--doctor`) + `selectors_override.toml`:** verifies critical TikTok DOM selectors headlessly and applies CSS/DOM hotfixes without recompiling Rust.
+- **DOM Doctor (`--doctor`) + Network Telemetry Auditor (`--net-audit`) + `selectors_override.toml`:** verifies critical TikTok DOM selectors headlessly, passively audits live network hosts against the Sovereign Allowlist, and applies CSS/DOM hotfixes without recompiling Rust.
 
 ### 6. Native Windows 11 Integration & Hardware Guard
 - **SMTC (`src/smtc.rs`):** integrates title, author, and playback state with physical/Bluetooth media keys and the Windows 11 media overlay.
@@ -164,7 +164,7 @@ Press **`Alt + L`** anywhere inside TokForge to open the 6-tab **TokForge Studio
   ```
 
 ### Option A — Download Prebuilt Release (Fastest)
-1. Download `tokforge-v0.4.0-windows-x64.zip` from [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
+1. Download `tokforge-v0.4.1-windows-x64.zip` from [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
 2. Verify the checksum against `SHA256SUMS.txt` and extract to any folder.
 3. Run `tokforge.exe` (or `Abrir-TikTok-Launcher.bat`). `config.toml` is generated automatically on first launch.
 
@@ -221,7 +221,7 @@ cargo build --release
 
 ## CLI Reference
 
-All 14 CLI flags and launch modifiers supported by `tokforge.exe`:
+All 15 CLI flags and launch modifiers supported by `tokforge.exe`:
 
 ```powershell
 # GUI launch & modifiers
@@ -234,6 +234,7 @@ All 14 CLI flags and launch modifiers supported by `tokforge.exe`:
 .\target\release\tokforge.exe --help                  # Show CLI usage
 .\target\release\tokforge.exe --check                 # JSON self-check (WebView2, icon, flags, SQLite)
 .\target\release\tokforge.exe --doctor                # Headless DOM selector health diagnostics
+.\target\release\tokforge.exe --net-audit             # Passive read-only live network host telemetry audit
 .\target\release\tokforge.exe --print-config          # Print effective sanitized config.toml
 .\target\release\tokforge.exe --list-themes           # List presets, plugins, and profiles
 .\target\release\tokforge.exe --test-filter "https://analytics.tiktok.com/api/v2/pixel"

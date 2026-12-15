@@ -70,7 +70,7 @@ Capturas reais renderizadas ao vivo em `tiktok.com` via `tokforge.exe --capture-
 
 Usar o TikTok em uma aba comum de navegador mistura sessões, não oferece controle fino de reprodução nem biblioteca offline pesquisável. Já um app Electron empacota outro Chromium de ~250 MB. O **TokForge** combina um executável nativo em **Rust** de `5,26 MiB` (`tao` + `wry` + `webview2-com` + Win32/WinRT + `rusqlite` embutido) com o **Microsoft Edge WebView2** já presente no Windows.
 
-| Capacidade | Aba de Navegador | Wrapper Electron | **TokForge (v0.4.0)** |
+| Capacidade | Aba de Navegador | Wrapper Electron | **TokForge (v0.4.1)** |
 | :--- | :---: | :---: | :---: |
 | Tamanho do Executável | Navegador completo | ~180–280 MB | **`5,26 MiB` (`.exe` único)** |
 | Fluidez no Feed (`--foryou-audit`) | Variável | Overhead de IPC | **100+ FPS · p95 `10,1 ms` · `0` janks** |
@@ -143,7 +143,7 @@ Pressione **`Alt + L`** em qualquer tela para abrir o **TokForge Studio** (6 aba
 - **3 modos (`off` / `safe` / `strict`):** inicia em `off`; aceita regras extras em `net_rules.toml` sempre subordinadas à **Sovereign Allowlist**.
 - **Monitor passivo de engajamento & Bypass em 1 clique (`Alt + Shift + B`):** acompanha respostas HTTP de `FAVORITO`, `LIKE`, `SEGUIR` e `COMENTARIO` sem alterar requisições, com bypass diagnóstico imediato.
 - **Filtros client-side de feed (`feed_rules.toml`, OFF por padrão):** pula vídeos por palavras-chave, `#hashtags`, `@autores`, patrocínio, LIVE ou faixa de duração (100% DOM).
-- **DOM Doctor (`--doctor`) + `selectors_override.toml`:** verifica seletores críticos do TikTok sem interface gráfica e aplica hotfixes CSS/DOM sem recompilar o binário Rust.
+- **DOM Doctor (`--doctor`) + Auditor de Telemetria (`--net-audit`) + `selectors_override.toml`:** verifica seletores críticos do TikTok sem interface gráfica, audita passivamente todos os hosts de rede ao vivo contra a Allowlist Soberana e aplica hotfixes CSS/DOM sem recompilar o binário Rust.
 
 ### 6. Integração Nativa Windows 11 & Hardware Guard
 - **SMTC (`src/smtc.rs`):** integra título, autor e estado de reprodução às teclas de mídia físicas/Bluetooth e ao overlay do Windows 11.
@@ -164,7 +164,7 @@ Pressione **`Alt + L`** em qualquer tela para abrir o **TokForge Studio** (6 aba
   ```
 
 ### Opção A — Baixar Release Pronto (Mais Rápido)
-1. Baixe `tokforge-v0.4.0-windows-x64.zip` em [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
+1. Baixe `tokforge-v0.4.1-windows-x64.zip` em [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
 2. Verifique o hash com `SHA256SUMS.txt` e extraia em qualquer pasta.
 3. Execute `tokforge.exe` (ou `Abrir-TikTok-Launcher.bat`). O arquivo `config.toml` é criado automaticamente no 1º uso.
 
@@ -234,6 +234,7 @@ Todos os 14 flags e modificadores aceitos por `tokforge.exe`:
 .\target\release\tokforge.exe --help                  # Exibe ajuda da CLI
 .\target\release\tokforge.exe --check                 # Self-check em JSON (WebView2, ícone, flags, SQLite)
 .\target\release\tokforge.exe --doctor                # Auto-diagnóstico de seletores DOM críticos
+.\target\release\tokforge.exe --net-audit             # Auditoria passiva (read-only) de hosts de rede ao vivo
 .\target\release\tokforge.exe --print-config          # Exibe config.toml efetiva após sanitização
 .\target\release\tokforge.exe --list-themes           # Lista presets, plugins e perfis disponíveis
 .\target\release\tokforge.exe --test-filter "https://analytics.tiktok.com/api/v2/pixel"

@@ -4,6 +4,23 @@ All notable changes to **TokForge** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] — 2026-12-15
+
+Maximum safe telemetry hardening release — strips every safe browser/Edge/ad/tracker telemetry vector at the C++ engine layer with **zero JS hooks, zero fingerprint spoofing, and zero risk to authentication, anti-bot, likes, or favorites**.
+
+### Added
+- **Passive Network Telemetry Auditor (`--net-audit`):** Headless read-only `ICoreWebView2_2::WebResourceResponseReceived` profiler that audits live hosts and classifies each request against the Sovereign Allowlist, `SAFE`, and `STRICT` tiers without blocking anything.
+- **Native Edge WebView2 Profile Privacy (`src/webview_hook.rs`):**
+  - Disables Edge general form autofill scraping (`ICoreWebView2Profile6::SetIsGeneralAutofillEnabled(false)`).
+  - Dynamically binds Microsoft Edge's native built-in `COREWEBVIEW2_TRACKING_PREVENTION_LEVEL_BALANCED` when the filter is in `safe` or `strict` mode (and `NONE` when `off` or bypassed) — zero JS hooks, zero bot-detection footprint.
+- **Expanded Chromium/Edge Telemetry Kill Flags (`src/config.rs`):** Adds `--disable-crash-reporter`, `--disable-background-networking`, `--disable-domain-reliability`, `--disable-client-side-phishing-detection`, `--no-pings`, and `--disable-features=msEdgeTelemetry,OptimizationHints,MediaRouter,InterestFeedContentSuggestions,PrivacySandboxAdsAPIsOverride,Topics,Fledge,BrowsingTopics,AdInterestGroupAPI` while leaving browser fingerprints and WebRTC completely genuine.
+- **Expanded Zero-Risk `SAFE` & `STRICT` Host Filters (`src/net_filter.rs`):**
+  - `SAFE` expanded from `9` → **`25` narrow host patterns** covering regional TikTok ad/marketing pixels (`ads-*.tiktok.com`, `analytics-*.tiktok.com`) and third-party ad/attribution trackers (`googletagmanager`, `googleadservices`, `sc-static`, `tr.snapchat.com`, `snap.licdn.com`, `ingest.sentry.io`, `branch.io`, `appsflyer.com`, `adjust.com`), with zero coupling to login or favorites.
+  - `STRICT` expanded from `16` → **`35` narrow host patterns**, now also catching live-observed `mon*.tiktokv/byteoversea/tiktok.com/monitor_web/*` endpoints while keeping `mssdk`, `mcs-*`, `passport`, `verify`, `captcha`, and `/api/commit/*` strictly protected by the Sovereign Allowlist.
+
+### Fixed
+- Removed redundant `package.homepage` key in `Cargo.toml` for zero Cargo manifest warnings (`cargo clippy --all-targets -- -D warnings` is 100% clean).
+
 ## [0.4.0] — 2026-12-15
 
 Initial public open-source release of **TokForge** — a native Rust + Edge WebView2 desktop client for TikTok Web on Windows 10/11 (`tokforge.exe`, 100% MIT-licensed).
