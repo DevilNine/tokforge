@@ -4,6 +4,15 @@ All notable changes to **TokForge** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- JSON and CSV library exports no longer stop at 250 videos. JSON also includes the full Watch Later queue, creator watchlist and collection memberships. Starting two exports in the same second no longer overwrites the first one.
+- Importing TikTok's official JSON now commits all changes together. Reimporting the same favorites no longer inflates the count, and existing notes are kept.
+- A malformed local configuration is no longer overwritten with defaults. Saving unchanged settings leaves the file alone, and unrelated keys from other versions are retained when editing supported settings. Creating or deleting a preset now warns if the change could not be saved to disk.
+- Local themes reload after the final save in an editor's write burst, including a file replacement. Missing built-in theme files fall back to the matching embedded style.
+- Cache measurement and cleanup handle non-ASCII paths without panicking and skip directory links and Windows reparse points instead of following them.
+
 ## [0.4.1] — 2026-12-15
 
 Maximum safe telemetry hardening release — strips every safe browser/Edge/ad/tracker telemetry vector at the C++ engine layer with **zero JS hooks, zero fingerprint spoofing, and zero risk to authentication, anti-bot, likes, or favorites**.

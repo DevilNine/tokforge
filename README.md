@@ -17,7 +17,7 @@
   <a href="https://github.com/DevilNine/tokforge/releases/latest"><img src="https://img.shields.io/github/v/release/DevilNine/tokforge?style=flat-square&color=22D3EE&labelColor=111827" alt="GitHub Release" /></a>
   <a href="https://github.com/DevilNine/tokforge/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DevilNine/tokforge/ci.yml?branch=main&style=flat-square&label=CI&labelColor=111827" alt="CI Status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F91880?style=flat-square&labelColor=111827" alt="MIT License" /></a>
-  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-1.85%2B%20(2024)-DEA584?style=flat-square&logo=rust&logoColor=white&labelColor=111827" alt="Rust 1.85+" /></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/Rust-stable%20(2024)-DEA584?style=flat-square&logo=rust&logoColor=white&labelColor=111827" alt="Rust stable" /></a>
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-6366F1?style=flat-square&logo=windows&logoColor=white&labelColor=111827" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/Binary-~5.3%20MB-10B981?style=flat-square&labelColor=111827" alt="Binary Size ~5.3 MB" />
   <a href="https://github.com/DevilNine/tokforge/stargazers"><img src="https://img.shields.io/github/stars/DevilNine/tokforge?style=flat-square&color=F59E0B&labelColor=111827" alt="GitHub Stars" /></a>
@@ -168,7 +168,7 @@ Press **`Alt + L`** anywhere inside TokForge to open the 6-tab **TokForge Studio
 2. Verify the checksum against `SHA256SUMS.txt` and extract to any folder.
 3. Run `tokforge.exe` (or `Abrir-TikTok-Launcher.bat`). `config.toml` is generated automatically on first launch.
 
-### Option B — Build from Source (Rust 1.85+)
+### Option B — Build from Source (Rust stable)
 ```powershell
 # 1. Clone the repository
 git clone https://github.com/DevilNine/tokforge.git
@@ -306,7 +306,7 @@ See [SECURITY.md](SECURITY.md) for our threat model, hardening details, and resp
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `--check` reports `MISSING_WEBVIEW2` | Edge WebView2 Runtime missing on Windows 10 | Install the [Evergreen Standalone Installer](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and re-run `--check`. |
-| `cargo build` fails on `edition 2024` | Rust toolchain older than `1.85` | Run `rustup update stable` and confirm `rustc --version`. |
+| `cargo build` fails on `edition 2024` | Outdated Rust toolchain | Run `rustup update stable` and confirm `rustc --version`. |
 | Downloads, A-B clips, or MPV fail | External CLI tool not on `PATH` | Install `yt-dlp`, `ffmpeg`, `mpv`, or `NanaZipC` and restart TokForge. |
 | Layout shifts after a TikTok web update | Upstream DOM selector changed | Run `tokforge.exe --doctor`, use `--safe-mode`, or add a CSS hotfix in `selectors_override.toml`. |
 | Suspected interference with likes/favorites | `strict` mode or custom `net_rules.toml` | Press `Alt + Shift + B` for instant **Diagnostic Bypass** and check the engagement log in Tab 5. |

@@ -1,5 +1,6 @@
-# TokForge (v0.4.0) — Example Configuration
+# TokForge — Example Configuration
 # Copy this file to `config.toml` (auto-generated on first launch; gitignored).
+# If config.toml is invalid, temporary defaults are used; repair the file before saving.
 # All experimental, visual FX, and behavioral flags are OFF by default.
 
 [window]

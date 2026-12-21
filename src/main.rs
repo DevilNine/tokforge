@@ -1555,16 +1555,22 @@ fn main() {
                                 builtin: false,
                             });
                             cfg.appearance.preset_id = id;
-                            let _ = save_config(&config_path, &cfg);
-                            let _ = webview.evaluate_script(&build_toast_push_js(&format!(
-                                "Preset salvo: {clean_name}"
-                            )));
+                            let msg = if save_config(&config_path, &cfg).is_ok() {
+                                format!("Preset salvo: {clean_name}")
+                            } else {
+                                "Preset mantido só nesta sessão. Verifique o config.toml.".to_string()
+                            };
+                            let _ = webview.evaluate_script(&build_toast_push_js(&msg));
                         }
                     }
                     IpcCommand::DeleteCustomPreset { preset_id } => {
                         cfg.custom_presets.retain(|p| p.id != preset_id);
-                        let _ = save_config(&config_path, &cfg);
-                        let _ = webview.evaluate_script(&build_toast_push_js("Preset removido"));
+                        let msg = if save_config(&config_path, &cfg).is_ok() {
+                            "Preset removido"
+                        } else {
+                            "Preset removido só nesta sessão. Verifique o config.toml."
+                        };
+                        let _ = webview.evaluate_script(&build_toast_push_js(msg));
                     }
                     IpcCommand::UploadCustomBg { filename, data_url } => {
                         match save_custom_bg_data_url(&assets_dir, &filename, &data_url) {

@@ -2,9 +2,11 @@ use crate::catalog::ThemePreset;
 use crate::net_filter::FilterMode;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
-pub const DEFAULT_CONFIG_TOML: &str = r##"# TokForge v0.4.0 — Default Configuration
+pub const DEFAULT_CONFIG_TOML: &str = r##"# TokForge — Default Configuration
 [window]
 title = "TokForge"
 start_url = "https://www.tiktok.com/"
@@ -382,9 +384,7 @@ impl Default for CreatorConfig {
 
 pub fn is_valid_hex_color(s: &str) -> bool {
     let bytes = s.as_bytes();
-    bytes.len() == 7
-        && bytes[0] == b'#'
-        && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
+    bytes.len() == 7 && bytes[0] == b'#' && bytes[1..].iter().all(|b| b.is_ascii_hexdigit())
 }
 
 impl LauncherConfig {
@@ -435,7 +435,8 @@ impl LauncherConfig {
             self.profile.disk_cache_mb = 4096;
         }
 
-        if !self.appearance.text_color.is_empty() && !is_valid_hex_color(&self.appearance.text_color)
+        if !self.appearance.text_color.is_empty()
+            && !is_valid_hex_color(&self.appearance.text_color)
         {
             self.appearance.text_color.clear();
         }
@@ -553,21 +554,140 @@ pub fn resolve_base_dir() -> PathBuf {
 
 pub fn load_or_create_config(base_dir: &Path) -> (LauncherConfig, PathBuf) {
     let path = base_dir.join("config.toml");
-    if !path.exists() {
-        let _ = fs::write(&path, DEFAULT_CONFIG_TOML);
-    }
-
-    let mut cfg = fs::read_to_string(&path)
-        .ok()
-        .and_then(|raw| toml::from_str::<LauncherConfig>(&raw).ok())
-        .unwrap_or_default();
+    let raw = match fs::read_to_string(&path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            // Never truncate a file another instance created after our initial read.
+            match fs::File::create_new(&path) {
+                Ok(mut file) => file
+                    .write_all(DEFAULT_CONFIG_TOML.as_bytes())
+                    .map(|_| DEFAULT_CONFIG_TOML.to_owned()),
+                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => fs::read_to_string(&path),
+                Err(e) => Err(e),
+            }
+        }
+        other => other,
+    };
+    let mut cfg = match raw {
+        Ok(raw) => toml::from_str(&raw).unwrap_or_else(|_| {
+            eprintln!(
+                "Invalid config at {}; using temporary defaults. Repair the file before saving.",
+                path.display()
+            );
+            LauncherConfig::default()
+        }),
+        Err(e) => {
+            eprintln!(
+                "Cannot load {}: {e}; using temporary defaults.",
+                path.display()
+            );
+            LauncherConfig::default()
+        }
+    };
     cfg.sanitize();
     (cfg, path)
 }
 
+// Apply changes to recognized fields, retaining keys from other versions. In
+// particular, removing an optional known field is not the same as retaining it.
+fn merge_config(raw: &mut toml::Value, old: &toml::Value, new: &toml::Value) -> Result<(), String> {
+    if old == new {
+        return Ok(());
+    }
+    if let (Some(source), Some(before), Some(after)) =
+        (raw.as_table_mut(), old.as_table(), new.as_table())
+    {
+        for key in before.keys() {
+            if !after.contains_key(key) {
+                source.remove(key);
+            }
+        }
+        for (key, value) in after {
+            match (source.get_mut(key), before.get(key)) {
+                (Some(slot), Some(orig)) => merge_config(slot, orig, value)?,
+                (_, Some(orig)) if orig == value => {}
+                _ => {
+                    source.insert(key.to_string(), value.clone());
+                }
+            }
+        }
+    } else {
+        // A changed array may have reordered presets. Do not silently discard or
+        // reassign newer-version keys to a different preset.
+        if has_unknown_keys(raw, old) {
+            return Err("refusing to replace settings with unrecognized nested fields".into());
+        }
+        *raw = new.clone();
+    }
+    Ok(())
+}
+
+fn has_unknown_keys(raw: &toml::Value, known: &toml::Value) -> bool {
+    match (raw, known) {
+        (toml::Value::Table(raw), toml::Value::Table(known)) => raw
+            .iter()
+            .any(|(k, v)| known.get(k).is_none_or(|model| has_unknown_keys(v, model))),
+        (toml::Value::Array(raw), toml::Value::Array(known)) => {
+            raw.len() != known.len() || raw.iter().zip(known).any(|(v, m)| has_unknown_keys(v, m))
+        }
+        _ => false,
+    }
+}
+
+// The temporary file is in the destination directory, so replacement cannot
+// cross volumes. create_new prevents clobbering an unrelated stale temp file.
+fn replace_config(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let (temp, mut file) = loop {
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let temp = path.with_file_name(format!(".tokforge-config-{}-{n}.tmp", std::process::id()));
+        match fs::File::create_new(&temp) {
+            Ok(file) => break (temp, file),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    };
+    let result = (|| {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    result
+}
+
 pub fn save_config(path: &Path, cfg: &LauncherConfig) -> Result<(), String> {
-    let rendered = toml::to_string_pretty(cfg).map_err(|e| format!("serialize config: {e}"))?;
-    fs::write(path, rendered).map_err(|e| format!("write {}: {e}", path.display()))
+    let serialize = |cfg: &LauncherConfig| {
+        toml::Value::try_from(cfg).map_err(|e| format!("serialize config: {e}"))
+    };
+    let mut new = serialize(cfg)?;
+    match fs::symlink_metadata(path) {
+        Ok(meta) if !meta.is_file() || meta.permissions().readonly() => {
+            return Err(format!(
+                "refusing to replace non-regular or read-only config: {}",
+                path.display()
+            ));
+        }
+        Ok(_) => {
+            let refuse = || format!("refusing to overwrite invalid config: {}", path.display());
+            let text =
+                fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+            let mut source: toml::Value = toml::from_str(&text).map_err(|_| refuse())?;
+            let old: LauncherConfig = source.clone().try_into().map_err(|_| refuse())?;
+            let old = serialize(&old)?;
+            if old == new {
+                return Ok(());
+            } // Preserve comments and avoid a disk write.
+            merge_config(&mut source, &old, &new)?;
+            new = source;
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => return Err(format!("inspect {}: {e}", path.display())),
+    }
+    let rendered = toml::to_string_pretty(&new).map_err(|e| format!("serialize config: {e}"))?;
+    replace_config(path, rendered.as_bytes()).map_err(|e| format!("write {}: {e}", path.display()))
 }
 
 pub fn resolve_rel_path(base_dir: &Path, raw: &str) -> PathBuf {
@@ -598,6 +718,101 @@ pub fn resolve_profile_dir(base_dir: &Path, cfg: &LauncherConfig) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct Fixture(PathBuf);
+    impl Fixture {
+        fn new() -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            loop {
+                let dir = std::env::temp_dir().join(format!(
+                    "tokforge-config-test-{}-{}",
+                    std::process::id(),
+                    NEXT.fetch_add(1, Ordering::Relaxed)
+                ));
+                match fs::create_dir(&dir) {
+                    Ok(()) => return Self(dir),
+                    Err(err) if err.kind() == io::ErrorKind::AlreadyExists => continue,
+                    Err(err) => panic!("create fixture: {err}"),
+                }
+            }
+        }
+        fn path(&self) -> PathBuf {
+            self.0.join("config.toml")
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn autosave_never_overwrites_unusable_config() {
+        let dir = Fixture::new();
+        let path = dir.path();
+        for raw in [
+            b"[window".as_slice(),
+            b"[window]\nwidth = 'not a number'",
+            &[0xff, 0xfe],
+        ] {
+            fs::write(&path, raw).unwrap();
+            let (cfg, _) = load_or_create_config(&dir.0);
+            assert!(save_config(&path, &cfg).is_err());
+            assert_eq!(fs::read(&path).unwrap(), raw);
+        }
+    }
+
+    #[test]
+    fn unchanged_save_preserves_comments_and_edits_keep_unknown_fields() {
+        let dir = Fixture::new();
+        let path = dir.path();
+        let input = "# handwritten\n[window]\ntitle='Mine'\nx=12\nfuture_option='preserve'\n[upcoming]\nchips = [1, 2, 3]\n";
+        fs::write(&path, input).unwrap();
+        let (mut cfg, _) = load_or_create_config(&dir.0);
+        save_config(&path, &cfg).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), input);
+        cfg.window.title = "Edited".into();
+        cfg.window.x = None;
+        save_config(&path, &cfg).unwrap();
+        let result = fs::read_to_string(&path).unwrap();
+        let value = toml::from_str::<toml::Value>(&result).unwrap();
+        assert_eq!(value["window"]["title"].as_str(), Some("Edited"));
+        assert!(value["window"].get("x").is_none());
+        assert_eq!(value["window"]["future_option"].as_str(), Some("preserve"));
+        assert_eq!(value["upcoming"]["chips"].as_array().unwrap().len(), 3);
+        assert_eq!(load_or_create_config(&dir.0).0.window.title, "Edited");
+    }
+
+    #[test]
+    fn unknown_fields_in_changed_array_are_not_lost_or_reassigned() {
+        fn value(s: &str) -> toml::Value {
+            toml::from_str(s).unwrap()
+        }
+        let mut source = value("items=[{id='one',future=true}]");
+        let original = source.clone();
+        let old = value("items=[{id='one'}]");
+        let new = value("items=[]");
+        assert!(merge_config(&mut source, &old, &new).is_err());
+        assert_eq!(source, original);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn locked_destination_survives_failed_replacement_without_temp_files() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = Fixture::new();
+        let path = dir.path();
+        fs::write(&path, b"previous").unwrap();
+        let lock = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&path)
+            .unwrap();
+        assert!(replace_config(&path, b"new").is_err());
+        drop(lock);
+        assert_eq!(fs::read(&path).unwrap(), b"previous");
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+    }
 
     #[test]
     fn default_config_keeps_experimental_and_invasive_flags_off() {
