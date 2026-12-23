@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-23
+
 ### Fixed
 - JSON and CSV library exports no longer stop at 250 videos. JSON also includes the full Watch Later queue, creator watchlist and collection memberships. Starting two exports in the same second no longer overwrites the first one.
 - Importing TikTok's official JSON now commits all changes together. Reimporting the same favorites no longer inflates the count, and existing notes are kept.

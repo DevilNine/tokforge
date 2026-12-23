@@ -45,17 +45,17 @@ jobs:
 
       - name: Run Clippy (-D warnings)
         shell: pwsh
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Run Rust unit tests
         shell: pwsh
-        run: cargo test --verbose
+        run: cargo test --locked --verbose
 
       - name: Build release binary (path-remapped)
         shell: pwsh
         env:
           RUSTFLAGS: "--remap-path-prefix=${{ github.workspace }}=/workspace"
-        run: cargo build --release
+        run: cargo build --locked --release
 
       - name: Verify binary output
         shell: pwsh
@@ -113,6 +113,19 @@ jobs:
           $zipHash = (Get-FileHash $zipName -Algorithm SHA256).Hash.ToLowerInvariant()
           $sums = "$zipHash  $zipName`n$exeHash  tokforge.exe`n"
           [IO.File]::WriteAllText((Join-Path (Get-Location) "SHA256SUMS.txt"), $sums, [Text.UTF8Encoding]::new($false))
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zipName).Path)
+          try {
+            $entries = @($zip.Entries | Where-Object { $_.FullName -eq "tokforge.exe" })
+            if ($entries.Count -ne 1) { throw "ZIP must contain exactly one root tokforge.exe" }
+            $stream = $entries[0].Open()
+            try {
+              $sha = [Security.Cryptography.SHA256]::Create()
+              try { $embeddedHash = [Convert]::ToHexString($sha.ComputeHash($stream)).ToLowerInvariant() }
+              finally { $sha.Dispose() }
+            } finally { $stream.Dispose() }
+            if ($embeddedHash -ne $exeHash) { throw "ZIP executable differs from standalone executable" }
+          } finally { $zip.Dispose() }
           Get-Content "SHA256SUMS.txt"
 
       - name: Publish GitHub Release
@@ -122,9 +135,9 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $zipName = "tokforge-$tag-windows-x64.zip"
-          $exists = gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $zipName SHA256SUMS.txt --clobber
-          } else {
-            gh release create $tag $zipName SHA256SUMS.txt --title "TokForge $tag" --generate-notes
-          }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ($tag -ne "v$version") { throw "Tag and Cargo package version disagree" }
+          $existing = gh release view $tag --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "Release already exists; refusing overwrite" }
+          gh release create $tag $zipName release-stage/tokforge.exe SHA256SUMS.txt --verify-tag --title "TokForge $tag" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "GitHub release creation failed" }

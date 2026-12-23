@@ -164,7 +164,7 @@ Pressione **`Alt + L`** em qualquer tela para abrir o **TokForge Studio** (6 aba
   ```
 
 ### Opção A — Baixar Release Pronto (Mais Rápido)
-1. Baixe `tokforge-v0.4.1-windows-x64.zip` em [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
+1. Baixe `tokforge-v0.4.2-windows-x64.zip` em [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
 2. Verifique o hash com `SHA256SUMS.txt` e extraia em qualquer pasta.
 3. Execute `tokforge.exe` (ou `Abrir-TikTok-Launcher.bat`). O arquivo `config.toml` é criado automaticamente no 1º uso.
 

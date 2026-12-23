@@ -164,7 +164,7 @@ Press **`Alt + L`** anywhere inside TokForge to open the 6-tab **TokForge Studio
   ```
 
 ### Option A — Download Prebuilt Release (Fastest)
-1. Download `tokforge-v0.4.1-windows-x64.zip` from [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
+1. Download `tokforge-v0.4.2-windows-x64.zip` from [**GitHub Releases**](https://github.com/DevilNine/tokforge/releases/latest).
 2. Verify the checksum against `SHA256SUMS.txt` and extract to any folder.
 3. Run `tokforge.exe` (or `Abrir-TikTok-Launcher.bat`). `config.toml` is generated automatically on first launch.
 
